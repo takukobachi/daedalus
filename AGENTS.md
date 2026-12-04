@@ -23,7 +23,8 @@ daedalus/
 ├── software/      # Software analysis (OS, distributed systems, platforms, ...)
 ├── engineering/   # Physical engineering systems (aerospace, automotive, robotics, energy, ...)
 ├── foundations/   # Foundational theory (mathematics, physics, ...) behind the analyses
-└── references/    # Reference materials (papers, books, articles)
+├── references/    # Reference materials (papers, books, articles)
+└── tools/         # Scripts that check documents against the rules below
 ```
 
 Conventions:
@@ -159,6 +160,10 @@ than picking a single number.
 - Analysis depth defaults to Level 3 (complete): all protocols, edge cases,
   failure modes, security, and optimization.
 - No placeholder text (TODO, TBD); all required sections complete before delivery.
+- Before opening a PR, run `python3 tools/doc_lint.py --changed` and fix every
+  finding. It checks the mechanical rules (required sections, heading format,
+  README index, relative links, `Accessed:` dates, placeholders, file names);
+  see `tools/README.md`.
 - No sensitive information (API keys, tokens, passwords) — redact as `█████████`.
 
 ---
