@@ -1,0 +1,5 @@
+interface:
+  display_name: "verify-doc"
+  short_description: "Fact-check a document against its cited sources (report-only)"
+policy:
+  allow_implicit_invocation: false
