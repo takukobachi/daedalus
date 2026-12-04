@@ -266,7 +266,7 @@ WAL があっても守れない別の障害。DB のページ（例 16 KiB）は
 - **MVCC（多版型同時実行制御, Multi-Version Concurrency Control）** は、書き込みが読み手をブロックしないよう、**同一行の複数版 (version)** を保持する。版をストレージにどう置くかで2系統に分かれる。
   - **追記型 (append-only / in-place new version)**: PostgreSQL は新版を**テーブル内に新しいタプルとして追記**し、旧版に「いつまで有効か (xmin/xmax)」を刻む。読み手は自分のスナップショットで見える版を選ぶ。死んだ旧版は **VACUUM** が後で回収する。これは LSM の compaction や FTL の GC と同じ「追記して後で掃除」構造である。
   - **undo log 型**: InnoDB は最新版を所定位置に置き、**旧版を undo log に退避**する。読み手は undo log を遡って自分の時点の版を再構成する。undo log は回復（未コミットの巻き戻し）とも共用される。
-  - どちらも「読みと書きの衝突を、版を増やすことで回避する」点で共通し、その版をどこに積むか（テーブル本体か別ログか）がストレージ設計の分岐。詳細な可視性規則・分離レベル・SI/SSI は transactions ドキュメントへ。
+  - どちらも「読みと書きの衝突を、版を増やすことで回避する」点で共通し、その版をどこに積むか（テーブル本体か別ログか）がストレージ設計の分岐。詳細な可視性規則・分離レベル・SI/SSI は `transactions-isolation.md` へ。
 
 ## セキュリティ考察 (Security Considerations)
 
@@ -292,7 +292,7 @@ WAL があっても守れない別の障害。DB のページ（例 16 KiB）は
 - 2大系譜は RUM conjecture の2つの極である。**B+tree** は整列と in-place 更新で読みを最適化し（書き込みとページ分割を犠牲に）、**LSM-tree** は追記と compaction で書き込みを最適化する（読みと領域を犠牲に、Bloom filter で読みを救う）。三辺すべては同時に立てられない。
 - 永続性は性能とは独立の正しさの軸であり、**WAL プロトコル（先行書き込み規則）** が基盤、**ARIES**（repeating history redo + CLR つき undo + fuzzy checkpoint）がその標準的実現である。WAL のコミットは `fsync` を通じてハードの FLUSH に律速され、torn write は double-write/full-page write でハード粒度の不一致を補う。
 - バッファプールは `../../hardware/cpu/cache-memory-hierarchy.md` のキャッシュ階層に DB が明示管理するもう一段を足したものであり、ヒット率・置換ポリシ・dirty page 管理という同形の問題を持つ。LSM の compaction は FTL の GC と、MVCC の旧版回収（VACUUM）も含め「追記して後で掃除する」同じ構造の各レイヤでの反復である。
-- 並行制御では **latch（構造を守る短命なユーザ空間ロック, `../concurrency/memory-models-synchronization.md`）** と **lock（論理分離を守る長命な論理ロック）** を峻別し、MVCC は版をテーブル追記か undo log に置く。詳細は今後の transactions ドキュメントへ。
+- 並行制御では **latch（構造を守る短命なユーザ空間ロック, `../concurrency/memory-models-synchronization.md`）** と **lock（論理分離を守る長命な論理ロック）** を峻別し、MVCC は版をテーブル追記か undo log に置く。詳細は `transactions-isolation.md` へ。
 - セキュリティ上、TDE は WAL・バックアップ・一時表まで境界を広げねば意味が薄く、削除は tombstone・slotted page・FTL の三段で物理に残留して GDPR と緊張し、`fsync` を欺く下層はコミットを失わせ、マルチテナントのバッファプールは side channel になる。永続性・残留性・隔離が、そのまま防御線である。
 
 ### 次の接続先 (Related Topics)
@@ -316,5 +316,5 @@ WAL があっても守れない別の障害。DB のページ（例 16 KiB）は
 - Dong, S., Callaghan, M., Galanis, L., Borthakur, D., Savor, T., & Strum, M. (2017). Optimizing Space Amplification in RocksDB. *Proc. CIDR 2017*.
 - Hellerstein, J. M., Stonebraker, M., & Hamilton, J. (2007). Architecture of a Database System. *Foundations and Trends in Databases*, 1(2), 141–259. DOI:10.1561/1900000002
 - Graefe, G. (2011). Modern B-Tree Techniques. *Foundations and Trends in Databases*, 3(4), 203–402. DOI:10.1561/1900000028
-- [RocksDB Wiki — Compaction & Leveled vs Universal](https://github.com/facebook/rocksdb/wiki) — Accessed: 2026-06-29
-- [PostgreSQL Documentation — Reliability and the Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) — Accessed: 2026-06-29
+- [RocksDB Wiki — Compaction](https://github.com/facebook/rocksdb/wiki/Compaction) — Accessed: 2026-12-04. — 既定の compaction は `kCompactionStyleLevel`。
+- [PostgreSQL Documentation — Reliability and the Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) — Accessed: 2026-12-04
