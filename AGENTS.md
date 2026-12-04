@@ -161,6 +161,8 @@ when invoked by name: `/<name>` in Claude Code, `$<name>` in Codex. Edit the cop
 under `.agents/skills/`.
 
 - `verify-doc` — fact-check a document against its cited sources; report-only.
+- `refresh-docs` — re-check the time-sensitive claims of the least recently
+  verified documents; ships at most one PR of proven updates.
 
 ---
 
