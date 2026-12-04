@@ -10,6 +10,7 @@ Usage:
   tools/doc_lint.py PATH...         # lint the given files or directories
   tools/doc_lint.py --changed       # lint documents changed since the merge base with main
   tools/doc_lint.py --stale [N]     # list the N least recently verified documents (default 10)
+  tools/doc_lint.py --changed --list  # print the selected files instead of linting them
 
 Output: one finding per line, `path:line [rule] message`. Exit status is 1 when
 any finding is reported, 0 otherwise. Requires only the Python 3.9+ standard
@@ -277,7 +278,10 @@ def expand(args: list[str]) -> list[str]:
     everything = tracked_markdown()
     selected = []
     for arg in args:
-        rel = str(Path(arg).resolve().relative_to(ROOT))
+        absolute = Path(arg).resolve()
+        if not absolute.is_relative_to(ROOT):
+            absolute = (ROOT / arg).resolve()  # a repo-relative path given from elsewhere
+        rel = str(absolute.relative_to(ROOT))
         if (ROOT / rel).is_dir():
             selected += [p for p in everything if p.startswith(rel.rstrip("/") + "/")]
         else:
@@ -292,6 +296,7 @@ def main() -> int:
     parser.add_argument("--base", default="main", help="base branch for --changed (default: main)")
     parser.add_argument("--stale", nargs="?", type=int, const=10, metavar="N",
                         help="list the N documents whose newest Accessed date is oldest")
+    parser.add_argument("--list", action="store_true", help="print the selected files and exit")
     args = parser.parse_args()
 
     if args.changed:
@@ -301,6 +306,9 @@ def main() -> int:
     else:
         paths = tracked_markdown()
 
+    if args.list:
+        print("\n".join(paths))
+        return 0
     if args.stale is not None:
         return stale(paths, args.stale)
 

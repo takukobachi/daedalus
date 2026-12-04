@@ -159,6 +159,10 @@ class DocLintTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(all(line.startswith("software/apis/new-doc.md") for line in out.splitlines()), out)
 
+    def test_list_prints_selection(self) -> None:
+        code, out = self.lint("--list", "software/apis")
+        self.assertEqual((code, out.split()), (0, ["software/apis/README.md", "software/apis/good-doc.md"]))
+
     def test_stale_orders_by_newest_accessed(self) -> None:
         self.write("software/apis/old-doc.md", analysis().replace("2026-11-28", "2025-01-01").replace("2026-11-07", "2025-02-01"))
         self.write("software/apis/README.md", "- `good-doc.md`\n- `old-doc.md`\n")

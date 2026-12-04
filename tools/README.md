@@ -11,6 +11,7 @@ python3 tools/doc_lint.py                # 追跡中の全文書
 python3 tools/doc_lint.py software/apis  # ファイルまたはディレクトリを指定
 python3 tools/doc_lint.py --changed      # main との merge base 以降に変わった文書だけ
 python3 tools/doc_lint.py --stale 3      # 最新の Accessed 日付が古い順に 3 本
+python3 tools/doc_lint.py --changed --list  # 検査せず、対象のファイルだけを出す
 ```
 
 出力は 1 行 1 件の `path:line [規則] メッセージ` である。1 件でも違反があれば終了コード 1 を返す。
