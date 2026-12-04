@@ -156,7 +156,7 @@
 - **flush と SSTable**: 満杯の MemTable は **SSTable (Sorted String Table)** としてディスクへ**シーケンシャルに**書き出される。SSTable は一度書いたら**不変 (immutable)** であり、上書きしない。書き込み経路がすべて追記＝シーケンシャルなので、ランダム書き込みが消え、HDD でも SSD でも速く、SSD の WAF も抑えられる。これが LSM の書き込み速度の核。
 - **読み経路と read amplification**: あるキーを読むには、新しい順に MemTable → Level 0 → Level 1 → … と探し、最初に見つかった値（または tombstone）を採る。最悪、全層を触る。これが **read amplification**。各 SSTable には **Bloom filter**（後述）を付け、「このキーは確実に居ない」を高速判定して I/O を省く。
 - **compaction（コンパクション）**: 不変な SSTable は溜まる一方なので、定期的に複数 SSTable をマージソートして新しい SSTable に書き直し、重複キーと tombstone を解消する。2大戦略がある。
-  - **size-tiered**: 同サイズの SSTable が一定数たまったらまとめて1つに。**書き込み増幅は小さい**が、同じキーの版が複数層に散らばり **read/space amplification が大きい**（Cassandra の既定）。
+  - **size-tiered**: 同サイズの SSTable が一定数たまったらまとめて1つに。**書き込み増幅は小さい**が、同じキーの版が複数層に散らばり **read/space amplification が大きい**（Cassandra の既定。ただし 5.0 からは新しいテーブルに Unified Compaction Strategy が推奨されている）。
   - **leveled**: 各レベルをサイズ上限つきの「キー範囲が重ならない整然な層」に保ち、上層が溢れたら下層へマージ。**read/space amplification は小さい**（各レベル内でキー範囲が一意）が、マージ頻度が高く **write amplification が大きい**（RocksDB の既定）。
   - これは RUM 三角形そのものである。size-tiered は Write 頂点寄り、leveled は Read/Space 頂点寄り。
 - **compaction が招く読み遅延スパイク**: compaction は大量の SSTable を読み書きする重い背景処理であり、前景の読み I/O 帯域とバッファを奪う。結果、**テールレイテンシ (tail latency) のスパイク**が起きる。これは `../../hardware/hw-sw-interface/storage-nvm-interface.md` の **GC が招くテールレイテンシ**と同型の現象が、DB レイヤで再現したものである（LSM の compaction と FTL の GC は「追記して後で回収する」同じ構造の二重化）。
@@ -317,4 +317,5 @@ WAL があっても守れない別の障害。DB のページ（例 16 KiB）は
 - Hellerstein, J. M., Stonebraker, M., & Hamilton, J. (2007). Architecture of a Database System. *Foundations and Trends in Databases*, 1(2), 141–259. DOI:10.1561/1900000002
 - Graefe, G. (2011). Modern B-Tree Techniques. *Foundations and Trends in Databases*, 3(4), 203–402. DOI:10.1561/1900000028
 - [RocksDB Wiki — Compaction](https://github.com/facebook/rocksdb/wiki/Compaction) — Accessed: 2026-12-04. — 既定の compaction は `kCompactionStyleLevel`。
+- [Apache Cassandra Documentation — Size Tiered Compaction Strategy (STCS)](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/stcs.html) — Accessed: 2026-12-04. — 「The `SizeTieredCompactionStrategy` is the default compaction strategy.」。同じページで 5.0 以降は UCS を推奨。
 - [PostgreSQL Documentation — Reliability and the Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) — Accessed: 2026-12-04
