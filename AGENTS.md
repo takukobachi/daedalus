@@ -153,6 +153,15 @@ than picking a single number.
   sources, ideally crossing tiers; if they cannot be reconciled, report the
   uncertainty per **Source Hierarchy & Conflicts**.
 
+### Repository Skills
+
+Shared skills live in `.agents/skills/<name>/` (read by Codex) and are
+symlinked from `.claude/skills/<name>` (read by Claude Code). They run only
+when invoked by name: `/<name>` in Claude Code, `$<name>` in Codex. Edit the copy
+under `.agents/skills/`.
+
+- `verify-doc` — fact-check a document against its cited sources; report-only.
+
 ---
 
 ## 6. Quality Rules
