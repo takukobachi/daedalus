@@ -19,7 +19,7 @@
 
 1. **精密板金とプレス加工を分けるのは、主に数量である。** プレス加工は専用金型の費用を数量で回収する。精密板金は汎用の金型とレーザーを使うため初期費用が小さいが、1 個あたりの加工時間は長い。境目は金型費と単価差から計算でき、決まった個数があるわけではない。
 
-2. **ファイバーレーザーの優位は板厚によって変わる。** TWI は、同じ出力なら薄板ではファイバーレーザーが速く、5 mm を超えると CO₂ レーザーのほうが速いとする[^twi-cutting]。一方、TWI が波長の近いディスクレーザーで行った試験では、6 mm のステンレスでもディスクレーザーのほうが速く、切断面は CO₂ レーザーのほうが滑らかだった[^twi-disc]。「どちらが優れるか」は、速度と切断面のどちらを見るかでも変わる。
+2. **ファイバーレーザーの優位は板厚によって変わる。** TWI は、同じ出力なら薄板ではファイバーレーザーが速く、5 mm を超えると CO₂ レーザーのほうが速いとする[^twi-cutting]。一方、TWI が波長の近いディスクレーザーで行った試験では、0.6 mm のステンレスはディスクレーザーのほうが速く滑らかに切れ、3 mm と 6 mm では同じ速度でも CO₂ レーザーのほうが切断面が滑らかだった[^twi-disc]。優劣は板厚だけでなく、求める切断面によっても変わる。
 
 3. **曲げ荷重は板厚の 2 乗に比例し、型の溝幅に反比例する。** 溝幅を広げれば荷重は減るが、内側の曲げ半径が大きくなり、曲げられる最小のフランジも長くなる。溝幅を選ぶと、荷重、半径、最小のフランジ長の 3 つが同時に決まる。
 
@@ -120,7 +120,7 @@ flowchart TB
 | 3 mm | 3.6 m/min | 2.8 m/min | 18 µm | 11 µm |
 | 6 mm | 3 m/min | 1.8 m/min | 35 µm | 10 µm |
 
-この表は、各条件で最も良い切断面が得られたときの値である。CO₂ 機にあらかじめ登録された条件では、1.2 mm で 8 m/min、3 mm で 4.2 m/min と、ディスクレーザーの表の値を上回っていた[^twi-disc]。切断面の基準をそろえずに速度を比べると、結論が逆になりうる。また、これは 2009 年の装置の結果であり、現在の機械の性能を示すものではない。
+この表は、各条件で最も良い切断面が得られたときの値である。CO₂ 機にあらかじめ登録された条件では、1.2 mm で 8 m/min、3 mm で 4.2 m/min と、ディスクレーザーの表の値を上回っていた[^twi-disc]。3 mm と 6 mm では、CO₂ レーザーの速度をディスクレーザーと同じ 3.6 m/min と 3 m/min に上げても、粗さ Rz は 11 µm と 14 µm にとどまり、ディスクレーザーより滑らかだった[^twi-disc]。この表だけを見て、厚い板でもディスクレーザーが有利だとは言えない。また、これは 2009 年の装置の結果であり、現在の機械の性能を示すものではない。
 
 **代表的な不良。**
 
@@ -135,7 +135,7 @@ flowchart TB
 
 タレットパンチプレスは複数の金型を円盤（タレット）に備え、NC で選んで打ち抜く機械である。同じ形の穴が多い部品に向く。バーリングやルーバーのような**成形**もでき、これはレーザー単体ではできない。レーザー・パンチ複合機は穴と成形をパンチ、外形をレーザーに割り当て、板を載せ替えずに両方を行う。
 
-教科書では打ち抜きに要る力を次のように見積もる[^kalpakjian]。
+教科書では打ち抜きに要る力を次のように見積もる[^kalpakjian][^mit-hw4]。
 
 `F ≈ 0.7 · L · t · R_m`
 
@@ -157,16 +157,16 @@ flowchart TB
 
 `F ≈ k · R_m · b · t² / W`
 
-`W` は V 溝の幅、`k` は加工硬化や摩擦などをまとめた補正係数である。教科書は V 型の曲げで `k ≈ 1.3` とする[^kalpakjian]。米国の現場で使われる式 `575·t²/W`（引張強さ 60,000 psi の鋼、1 フィートあたりの米トン、寸法はインチ）[^fab-tonnage]を同じ形に直すと、`k ≈ 1.6` に相当する。式によって 2 割ほど違うので、機械や金型の能力の限界に近い条件で使ってはならない。鋼材メーカーの SSAB も、溝幅を広げるかパンチ半径を小さくすると荷重が下がるとする。同社によれば、荷重は通常、曲げの開き角が 120° のときに最大になる[^ssab]。
+`W` は V 溝の幅、`k` は加工硬化や摩擦などをまとめた補正係数である。教科書の最大曲げ荷重の式は `k` = 1 にあたる[^kalpakjian][^mit-hw4]。米国の現場で使われる式 `575·t²/W`（引張強さ 60,000 psi の鋼、1 フィートあたりの米トン、寸法はインチ）[^fab-tonnage]を同じ形に直すと、`k ≈ 1.6` に相当する。同じ条件でも見積もりが 6 割違うので、低いほうの値で機械を選ばず、実際の荷重は機械と金型のメーカーの荷重表で確かめる。鋼材メーカーの SSAB も、溝幅を広げるかパンチ半径を小さくすると荷重が下がるとする。同社によれば、荷重は通常、曲げの開き角が 120° のときに最大になる[^ssab]。
 
 `R_m` = 400 MPa の軟鋼を長さ 1 m 曲げるときの試算を示す。
 
-| 板厚 `t` | 溝幅 `W` | `k` = 1.33 | `k` = 1.6 |
+| 板厚 `t` | 溝幅 `W` | `k` = 1 | `k` = 1.6 |
 |---|---|---|---|
-| 1.6 mm | 12 mm | 約 113 kN | 約 137 kN |
-| 3.2 mm | 25 mm | 約 218 kN | 約 262 kN |
+| 1.6 mm | 12 mm | 約 85 kN | 約 137 kN |
+| 3.2 mm | 25 mm | 約 164 kN | 約 262 kN |
 
-軟鋼では、溝幅は板厚の 8 倍を目安にすることが多い。軟鋼のエアベンドでは、内側の曲げ半径はパンチの先端よりも溝幅に左右され、溝幅の約 16 % になる[^fab-sharp]。溝幅 12 mm なら半径は約 2 mm である。高張力鋼では、より広い溝と大きな半径が要る。
+軟鋼では、溝幅は板厚の 8 倍を目安にすることが多い。軟鋼のエアベンドでは、内側の曲げ半径はパンチの先端よりも溝幅に左右され、溝幅の 15〜17 % になる[^fab-sharp]。溝幅 12 mm なら半径は約 2 mm である。高張力鋼では、より広い溝と大きな半径が要る。
 
 **荷重以外の限界。** 機械の総能力に収まっていても、短い型に荷重を集中させると、型の許容荷重（単位長さあたり）を超えることがある。フランジが短すぎると、板がダイの肩から落ちて曲げられない。曲げ線に近い穴は曲げに引かれて変形する。
 
@@ -178,7 +178,7 @@ flowchart TB
 
 `β` は曲げた角度（ラジアン。平板を 0 とする）、`R` は内側の曲げ半径である。部品の外側寸法 `A`、`B` から展開長 `L` を求めるときは、外側寸法の合計から差し引く量（bend deduction, `BD`）を使う。
 
-`BD = 2·(R + t)·tan(β/2) − BA`、`L = A + B − BD`
+`BD = 2·(R + t)·tan(β/2) − BA`、`L = A + B − BD`（`β` が 90° 以下で、`A` と `B` を外面の延長線の交点から測る場合）
 
 K 係数の一般的な値として、トルコの中東工科大学 (METU) の講義資料はエアベンドについて次の表を載せている[^metu-k]。
 
@@ -373,7 +373,9 @@ NC 装置はネットワークにつながるコンピュータでもある。Tr
 
 ### 加工原理 (Processes)
 
-[^kalpakjian]: Kalpakjian, S., & Schmid, S. R. *Manufacturing Engineering and Technology*. Pearson. — 板金加工の章（打ち抜き力の係数 0.7、V 型の曲げ力の係数 1.3）。版と頁は原典で確認していない。
+[^kalpakjian]: Kalpakjian, S., & Schmid, S. R. *Manufacturing Engineering and Technology*. Pearson. — 第 7 版の式 16.1（打ち抜き力）と式 16.8（曲げ力）。式は MIT の講義資料[^mit-hw4]での引用によって確認した。
+
+[^mit-hw4]: [MIT 2.810 Manufacturing Processes and Systems, Homework 4 Solutions (Fall 2015)](https://web.mit.edu/2.810/www/files/homeworks/2015_homeworks/sol/hw4-sheet-forming-solutions-2015.pdf) — Accessed: 2026-12-20.
 
 [^jaes-springback]: González-Coneo, J., Gonzalez-Olier, C., Pedraza-Yepes, C., Higuera-Cobos, O., & Troncoso-Palacio, A. (2023). Analytical method for elastic recovery prediction of air bending sheet. *Journal of Applied Engineering Science*, 21(4), 973–981. https://doi.org/10.5937/jaes0-39481 — Gardiner の式（式 4）と、加工硬化を考慮しないことによる限界。
 
@@ -399,7 +401,7 @@ NC 装置はネットワークにつながるコンピュータでもある。Tr
 
 [^fab-tonnage]: [Taking a deep dive into press brake tonnage, Part I: Improving formulas, The Fabricator](https://www.thefabricator.com/thefabricator/article/bending/taking-a-deep-dive-into-press-brake-tonnage-part-i-improving-formulas) — Accessed: 2026-12-20. 専門誌。検索結果の抜粋で確認した（本文は自動取得を拒否）。
 
-[^fab-sharp]: [What makes an air bend sharp on the press brake?, The Fabricator](https://www.thefabricator.com/thefabricator/article/bending/what-makes-an-air-bend-sharp-on-the-press-brake-) — Accessed: 2026-12-20. 専門誌。検索結果の抜粋で確認した（本文は自動取得を拒否）。
+[^fab-sharp]: [How an air bend turns sharp, The Fabricator](https://www.thefabricator.com/thefabricator/article/bending/how-an-air-bend-turns-sharp) — Accessed: 2026-12-20. 専門誌。検索結果の抜粋で確認した（本文は自動取得を拒否）。
 
 ### メーカー資料 (Vendor Material)
 
