@@ -10,6 +10,7 @@ Usage:
   tools/doc_lint.py PATH...         # lint the given files or directories
   tools/doc_lint.py --changed       # lint documents changed since the merge base with main
   tools/doc_lint.py --stale [N]     # list the N least recently verified documents (default 10)
+  tools/doc_lint.py --stale [N] --by oldest  # rank by each document's oldest source instead
   tools/doc_lint.py --changed --list  # print the selected files instead of linting them
 
 Output: one finding per line, `path:line [rule] message`. Exit status is 1 when
@@ -256,7 +257,7 @@ def lint(path: str, today: dt.date) -> list[Finding]:
     return findings
 
 
-def stale(paths: list[str], limit: int) -> int:
+def stale(paths: list[str], limit: int, by: str) -> int:
     rows = []
     for path in paths:
         if not is_document(path):
@@ -267,7 +268,9 @@ def stale(paths: list[str], limit: int) -> int:
         )
         if dates:
             rows.append((dates[-1], dates[0], len(dates), path))
-    rows.sort()
+    # `newest` finds documents nobody has checked lately; `oldest` finds old sources
+    # that a recent date elsewhere in the same document would hide.
+    rows.sort(key=lambda r: (r[1], r[0], r[3]) if by == "oldest" else r)
     print("newest_accessed\toldest_accessed\tsources\tpath")
     for row in rows[:limit]:
         print("\t".join(map(str, row)))
@@ -295,7 +298,9 @@ def main() -> int:
     parser.add_argument("--changed", action="store_true", help="lint documents changed since the merge base")
     parser.add_argument("--base", default="main", help="base branch for --changed (default: main)")
     parser.add_argument("--stale", nargs="?", type=int, const=10, metavar="N",
-                        help="list the N documents whose newest Accessed date is oldest")
+                        help="list the N least recently verified documents (default: 10)")
+    parser.add_argument("--by", choices=("newest", "oldest"), default="newest",
+                        help="rank --stale by each document's newest or oldest Accessed date (default: newest)")
     parser.add_argument("--list", action="store_true", help="print the selected files and exit")
     args = parser.parse_args()
 
@@ -310,7 +315,7 @@ def main() -> int:
         print("\n".join(paths))
         return 0
     if args.stale is not None:
-        return stale(paths, args.stale)
+        return stale(paths, args.stale, args.by)
 
     today = dt.date.today()
     findings = [f for path in paths for f in lint(path, today)]

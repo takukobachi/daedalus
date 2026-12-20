@@ -170,6 +170,13 @@ class DocLintTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("2025-02-01\t2025-01-01\t2\tsoftware/apis/old-doc.md", out)
 
+    def test_stale_by_oldest_finds_a_hidden_old_source(self) -> None:
+        self.write("software/apis/mixed-doc.md", analysis().replace("2026-11-07", "2025-01-01"))
+        self.write("software/apis/good-doc.md", analysis().replace("2026-11-28", "2026-11-08"))
+        self.write("software/apis/README.md", "- `good-doc.md`\n- `mixed-doc.md`\n")
+        self.assertIn("software/apis/good-doc.md", self.lint("--stale", "1")[1])
+        self.assertIn("software/apis/mixed-doc.md", self.lint("--stale", "1", "--by", "oldest")[1])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
