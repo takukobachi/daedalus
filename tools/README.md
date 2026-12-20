@@ -34,4 +34,16 @@ python3 tools/doc_lint.py --changed --list  # 検査せず、対象のファイ�
 python3 tools/test_doc_lint.py
 ```
 
-各規則について、既知の誤りで検出されることと、正しい文書では何も出ないことを確かめる。規則を変えたらテストも更新する。
+各規則について、既知の誤りで検出されることと、正しい文書では何も出ないことを確かめる。規則を変えたらテストも更新する。規則を足すときは過去に実際にあった誤りをテストに使い、その誤りが検出されることを確かめる。
+
+## CI
+
+PR と `main` への push のたびに、GitHub Actions（[`doc-lint.yml`](../.github/workflows/doc-lint.yml)）がテストと全文書の検査を実行する。実行するコマンドは手元と同じである。`Accessed:` の日付は日本時間で書くため、CI の時刻帯も日本時間にしている。
+
+使う action のコミットは [`actions.lock`](../.github/workflows/actions.lock) で固定する。このファイルは手で編集せず、ワークフローの追加や `uses:` の変更のあとに次のコマンドで作り直す。action は自動では更新しない。新しい版にするときは `uses:` の版を書き換えてから lock を作り直す。
+
+```sh
+gh extension install github/gh-actions-lock  # 初回だけ
+gh actions-lock                              # lock を作り直す
+gh actions-lock --verify                     # 書き換えずに検証する
+```

@@ -1,0 +1,29 @@
+name: doc-lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doc-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  doc-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Accessed: dates are written in JST; in UTC, today's date can look like the future.
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the linter
+        run: python3 tools/test_doc_lint.py
+      - name: Lint every document
+        run: python3 tools/doc_lint.py
