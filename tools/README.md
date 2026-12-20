@@ -11,6 +11,7 @@ python3 tools/doc_lint.py                # 追跡中の全文書
 python3 tools/doc_lint.py software/apis  # ファイルまたはディレクトリを指定
 python3 tools/doc_lint.py --changed      # main との merge base 以降に変わった文書だけ
 python3 tools/doc_lint.py --stale 3      # 最新の Accessed 日付が古い順に 3 本
+python3 tools/doc_lint.py --stale 3 --by oldest  # 最古の Accessed 日付が古い順に 3 本
 python3 tools/doc_lint.py --changed --list  # 検査せず、対象のファイルだけを出す
 ```
 
@@ -25,7 +26,7 @@ python3 tools/doc_lint.py --changed --list  # 検査せず、対象のファイ�
 | `placeholder` | 本文に TODO、TBD、FIXME が残っていないか。「TBD」のように括弧で引用した語は除く | §6 |
 | `naming` | ファイル名とディレクトリ名が小文字とハイフンだけでできているか | §1 |
 
-`--stale` の出力は文書ごとの最新と最古の `Accessed:` 日付、および出典数である。最新の日付を「最後に誰かが出典を確認した日」とみなし、古い順に並べる。鮮度監査の対象を選ぶのに使う。
+`--stale` の出力は文書ごとの最新と最古の `Accessed:` 日付、および出典数である。最新の日付を「最後に誰かが出典を確認した日」とみなし、古い順に並べる。鮮度監査の対象を選ぶのに使う。一部の出典だけを確認し直した文書では、古い出典が残っていても最新の日付は新しくなる。そうした文書を探すときは `--by oldest` を付け、最古の日付で並べる。
 
 ## テスト
 
