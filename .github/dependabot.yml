@@ -1,9 +1,0 @@
-version: 2
-updates:
-  # Also regenerates .github/workflows/actions.lock in the same pull request.
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
-    commit-message:
-      prefix: "chore(ci)"

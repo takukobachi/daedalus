@@ -39,7 +39,7 @@ python3 tools/test_doc_lint.py
 
 PR と `main` への push のたびに、GitHub Actions（[`doc-lint.yml`](../.github/workflows/doc-lint.yml)）がテストと全文書の検査を実行する。実行するコマンドは手元と同じである。`Accessed:` の日付は日本時間で書くため、CI の時刻帯も日本時間にしている。
 
-使う action のコミットは [`actions.lock`](../.github/workflows/actions.lock) で固定する。このファイルは手で編集せず、ワークフローの追加や `uses:` の変更のあとに次のコマンドで作り直す。action の更新は Dependabot が月 1 回確認し、PR で lock も一緒に更新する。
+使う action のコミットは [`actions.lock`](../.github/workflows/actions.lock) で固定する。このファイルは手で編集せず、ワークフローの追加や `uses:` の変更のあとに次のコマンドで作り直す。action は自動では更新しない。新しい版にするときは `uses:` の版を書き換えてから lock を作り直す。
 
 ```sh
 gh extension install github/gh-actions-lock  # 初回だけ
