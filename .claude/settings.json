@@ -19,8 +19,12 @@
       "Bash(tree:*)",
       "Bash(sort:*)",
       "Bash(uniq:*)",
+      "Bash(python3 tools/doc_lint.py:*)",
       "WebSearch",
       "WebFetch"
+    ],
+    "ask": [
+      "Bash(gh pr merge:*)"
     ],
     "deny": [
       "Bash(rm:*)",
@@ -31,9 +35,5 @@
       "Read(./.env)",
       "Read(./.env.*)"
     ]
-  },
-  "enabledPlugins": {
-    "commit-commands@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": true
   }
 }
