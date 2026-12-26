@@ -148,7 +148,7 @@ flowchart LR
 
 逃げ面摩耗の幅 `VB` は、はじめに速く増え、次に一定の割合で進み、最後に急に増える。実験でよく使われる寿命の基準は、摩耗が均一なら平均幅 `VB_B` = 0.3 mm、不均一なら最大幅 `VB_max` = 0.6 mm である[^daicu]。旋削工具の寿命試験の手順は ISO 3685 が定めている[^iso3685]。この基準は工具を比べるための約束であり、仕上げ加工で寸法や粗さが先に外れるなら、もっと早く替える。
 
-**仕組みは条件で切り替わる。** 超硬工具で Ti-6Al-4V を旋削した実験では、低い速度と送りでは材料の付着に伴って工具の粒子がむしり取られる摩耗が、中程度から高い速度と送りでは拡散による摩耗が支配的だった。切削速度を 60 m/min から 115 m/min に上げると、クレータ摩耗の速さは 25 倍になった[^saketi]。チタン合金は熱伝導率が低く、化学的に反応しやすい。熱が刃先の近くに残り、高温で拡散が進むため、速度を上げにくい。
+**仕組みは条件で切り替わる。** 超硬工具で Ti-6Al-4V を旋削した実験では、低い速度と送りでは材料の付着に伴って工具の粒子がむしり取られる摩耗が、中程度から高い速度と送りでは拡散による摩耗が支配的だった。切削速度を 60 m/min から 115 m/min に上げると、クレータ摩耗の速さは 25 倍になった（送り 0.15 mm/rev）[^saketi]。チタン合金は熱伝導率が低く、化学的に反応しやすい。熱が刃先の近くに残り、高温で拡散が進むため、速度を上げにくい。
 
 ### 工具寿命と経済的な速度 (Tool Life & Economics)
 
@@ -307,7 +307,7 @@ Cripps らが加工例の経路を計算すると、特異点の近くで C 軸�
 
 **補間による誤差。** 回転を含む動きでは、各軸を直線的に補間しても、工具の先端は直線を描かない。回転中心から先端までが 200 mm で、2° 回る区間を先端の補正なしで動かすと、先端は弦から最大約 0.03 mm 外れる（試算）。NC 装置の TCP 機能か、CAM の側で区間を細かく分けて抑える。
 
-滑らかにする処理を機械の軸の座標で行うと、大きな輪郭誤差が出ることもある。回転軸が反転する加工試験では、市販の NC で最大 0.16 mm の段差が生じた。著者らのシミュレーションでは、工作物の座標で滑らかにすれば、この誤差は生じなかった[^li2021]。
+滑らかにする処理を機械の軸の座標で行うと、大きな輪郭誤差が出ることもある。回転軸が反転する加工試験では、市販の NC で輪郭誤差が最大 0.16 mm（軸の位置データから計算した値）に達し、加工面には最大 0.14 mm の段差が残った。著者らのシミュレーションでは、工作物の座標で滑らかにすればこの誤差は生じなかったが、実機ではまだ確かめられていない[^li2021]。
 
 ### 5 軸加工: 幾何誤差と検査 (Geometric Errors & Testing)
 
@@ -335,7 +335,7 @@ ISO 10791-7:2020 は、附属書 A に 5 軸のフランク削り向けの自由
 対策は、熱を減らす、変形を測って補正する、変形しても影響が出ないようにする、の 3 つに分けられる。
 
 1. **熱の入り方をそろえる**: 暖機運転、室温の管理、主軸やねじの冷却。ただし、冷却装置で温度の変動を 1 K 未満に抑えるのは容易ではない。1 m のねじでは 1 K が約 11 µm にあたる[^heidenhain]。
-2. **測って補正する**: 温度から変位を予測するか、機上のプローブで基準の位置を測り直す。ある 4 軸の試験では、水溶性の切削油剤を流すと C 軸の温度上昇が約 15 °C から約 7 °C に減った。同じ試験で、C 軸の温度と Z 方向の誤差の相関係数は 0.98 を超えた[^lang]。著者らは、これは支配的な熱源が 1 つの場合の結果だとしている。
+2. **測って補正する**: 温度から変位を予測するか、機上のプローブで基準の位置を測り直す。ある 5 軸機の試験では、水溶性の切削油剤を流すと C 軸の温度上昇が約 15 °C から約 7 °C に減った。同じ試験で、C 軸の温度と Z 方向の誤差の相関係数は 0.98 を超えた[^lang]。著者らは、これは支配的な熱源が 1 つの場合の結果だとしている。
 3. **工程で避ける**: 荒加工の熱が落ち着いてから仕上げる。精度の要る形状は、間を空けずに同じ工具で続けて削る。
 
 ### 故障と不良の見つけ方 (Troubleshooting)
@@ -390,7 +390,7 @@ ISO 10791-7:2020 は、附属書 A に 5 軸のフランク削り向けの自由
 
 ### NC 機械のセキュリティ (CNC Security)
 
-切削加工では、工具の補正値が寸法と安全の両方を左右する。Trend Micro は、4 社（Haas、Okuma、Heidenhain、Fanuc）の NC 装置を調べ、補正値の改ざんで次のことが起こると示した[^trendmicro]。
+切削加工では、工具の補正値が寸法と安全の両方を左右する。Trend Micro は、4 社（Haas、Okuma、Heidenhain、Fanuc）の NC 装置を調べ、補正値の改ざんで起こりうることを示した[^trendmicro]。不良品と損傷は実験の結果、停止は想定例である。
 
 - **不良品**: 摩耗の補正値を書き換えると、深さ 5.05 mm の予定の彫り込みが 4.80 mm になった。小さなずれなので、検査をすり抜けるおそれがある。
 - **損傷**: 摩耗の補正値を −10 mm にすると、工具が工作物に衝突した（試験では 3D プリンタで作った工具を使った）。
@@ -448,7 +448,7 @@ ISO 10791-7:2020 は、附属書 A に 5 軸のフランク削り向けの自由
 
 [^altintas2008]: Altintas, Y., Stepan, G., Merdol, D., & Dombovari, Z. (2008). Chatter stability of milling in frequency and discrete time domain. *CIRP Journal of Manufacturing Science and Technology*, 1(1), 35–44. https://www.mm.bme.hu/~stepan/mm/journal2008/altintas_stepan_merdol_dombovari_CIRP.pdf — Accessed: 2026-12-26.
 
-[^altintas1995]: Altintaş, Y., & Budak, E. (1995). Analytical Prediction of Stability Lobes in Milling. *CIRP Annals*, 44(1), 357–362. https://doi.org/10.1016/S0007-8506(07)62342-7 — 原論文は未確認。方法の内容は、著者らの 2008 年の論文[^altintas2008]で確認した。
+[^altintas1995]: Altintaş, Y., & Budak, E. (1995). Analytical Prediction of Stability Lobes in Milling. *CIRP Annals*, 44(1), 357–362. — 原論文は未確認。書誌は 2020 年の総説[^altintas2020]の文献一覧で、方法の内容は著者らの 2008 年の論文[^altintas2008]で確認した。
 
 [^tyler]: Tyler, C., & Schmitz, T. L. [Process Damping Identification for Multiple Degree of Freedom Turning Operations](https://mtrc.utk.edu/wp-content/uploads/sites/45/2019/09/tyler_pd.pdf) — Accessed: 2026-12-26. 安定限界と回転数の式。
 
@@ -482,7 +482,7 @@ ISO 10791-7:2020 は、附属書 A に 5 軸のフランク削り向けの自由
 
 [^ibaraki2010]: Ibaraki, S., Iritani, T., & Matsushita, T. (2010). [Error Calibration on Five-axis Machine Tools by on-the-machine Measurement of Artifacts using a Touch-trigger Probe](https://mecdes.hiroshima-u.ac.jp/~ibaraki.h0523/pubs/papers/cirphpc10_ibaraki.pdf). Proceedings of the 4th CIRP International Conference on High Performance Cutting — Accessed: 2026-12-26.
 
-[^li2021]: Li, Q., Ibaraki, S., & Wang, W. (2021). Proposal of a machining test to evaluate dynamic synchronization error of rotary and linear axes with reversal of rotation direction. *Journal of Manufacturing Science and Engineering*, 144(4). https://ir.lib.hiroshima-u.ac.jp/52318/files/42064 — Accessed: 2026-12-26.
+[^li2021]: Li, Q., Ibaraki, S., & Wang, W. (2021). Proposal of a machining test to evaluate dynamic synchronization error of rotary and linear axes with reversal of rotation direction. *Journal of Manufacturing Science and Engineering*, 144(4), 041002. https://doi.org/10.1115/1.4052157 — 著者最終稿 https://ir.lib.hiroshima-u.ac.jp/52318/files/42064 — Accessed: 2026-12-26.
 
 [^iso10791]: [ISO 10791-7:2020 Test conditions for machining centres — Part 7: Accuracy of finished test pieces, ISO](https://www.iso.org/standard/73814.html) — Accessed: 2026-12-26. 書誌ページだけを確認した。
 
