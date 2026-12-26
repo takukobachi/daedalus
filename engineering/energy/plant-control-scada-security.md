@@ -185,12 +185,13 @@ SCADA のポーリング（秒オーダ・タイムスタンプは粗い）で�
 ## 参考文献 (References)
 
 - Stouffer, K., et al. (2023). *Guide to Operational Technology (OT) Security* (NIST Special Publication 800-82 Rev. 3). National Institute of Standards and Technology. DOI: 10.6028/NIST.SP.800-82r3
+- [NIST SP 800-82 Rev. 4 (Initial Public Draft), Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r4/ipd) — Accessed: 2026-12-26（2026-09-21 公開の改訂草案。CSF 2.0 に沿って再構成し、ゼロトラストの適用を追加。意見募集は 2026-11-30 に締め切られ、2026-12-26 時点の最終版は Rev. 3）
 - International Electrotechnical Commission. (2018–). *IEC 62443 — Security for industrial automation and control systems* (series). IEC.
 - International Electrotechnical Commission. *IEC 61850 — Communication networks and systems for power utility automation* (series). IEC.
 - International Electrotechnical Commission. *IEC 62351 — Power systems management and associated information exchange — Data and communications security* (series). IEC.
 - Falliere, N., Murchu, L. O., & Chien, E. (2011). *W32.Stuxnet Dossier* (Version 1.4). Symantec Security Response.
-- [E-ISAC & SANS (2016). Analysis of the Cyber Attack on the Ukrainian Power Grid (TLP: White)](https://www.nerc.com/pa/CI/ESISAC/Documents/E-ISAC_SANS_Ukraine_DUC_18Mar2016.pdf) — Accessed: 2026-06-29
-- [Dragos (2017). CRASHOVERRIDE: Analysis of the Threat to Electric Grid Operations](https://www.dragos.com/resources/) — Accessed: 2026-06-29
-- [MITRE ATT&CK for ICS](https://attack.mitre.org/matrices/ics/) — Accessed: 2026-06-29
+- [E-ISAC & SANS (2016). Analysis of the Cyber Attack on the Ukrainian Power Grid (TLP: White)](https://nsarchive.gwu.edu/sites/default/files/documents/3891751/SANS-and-Electricity-Information-Sharing-and.pdf) — Accessed: 2026-12-26（National Security Archive の保存版）
+- [Dragos (2017). CRASHOVERRIDE: Analyzing the Threat to Electric Grid Operations](https://nsarchive.gwu.edu/sites/default/files/documents/3869008/Dragos-CRASHOVERRIDE-Analyzing-the-Threat-to.pdf) — Accessed: 2026-12-26（National Security Archive の保存版）
+- [MITRE ATT&CK for ICS](https://attack.mitre.org/matrices/ics/) — Accessed: 2026-12-26
 - IEEE/IEC 60255-118-1:2018, *Measuring relays and protection equipment — Part 118-1: Synchrophasor for power systems — Measurements*（旧 IEEE C37.118.1）. — PMU 測定の規範。
 - IEEE 1588 (PTP) Power Profile (IEEE C37.238). — 変電所内時刻同期の規範。
