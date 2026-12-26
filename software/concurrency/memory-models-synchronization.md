@@ -204,7 +204,7 @@ if (flag1.load(RELAXED) == false)   if (flag0.load(RELAXED) == false)
                         use(global); // r 非依存 → 順序保証なし
 ```
 
-しかし `consume` は**ほぼ全コンパイラが実装を放棄し、`acquire` に格上げ**している。理由は、ソースコードの「依存関係」をコンパイラの最適化（共通部分式除去、値の具体化による依存の消去、`if (r==known) use(known->x)` への変換など）を跨いで正確に追跡するのが極めて困難だからである。C++17 では「`consume` の使用を当面推奨しない」と注記され、N4321 等で依存順序の再定義が議論され続けている。実務的指針は単純で、**`consume` は使わず `acquire` を使う**。RCU の高速読み手のように依存順序が真に意味を持つ特殊系を除き、得られる利得は実装上の格上げで消える。
+しかし `consume` は**ほぼ全コンパイラが実装を放棄し、`acquire` に格上げ**している。理由は、ソースコードの「依存関係」をコンパイラの最適化（共通部分式除去、値の具体化による依存の消去、`if (r==known) use(known->x)` への変換など）を跨いで正確に追跡するのが極めて困難だからである。C++17 では「`consume` の使用を当面推奨しない」と注記され、N4321 等で依存順序の再定義も議論された。しかし再定義は実らず、2025 年 2 月に採択された P3475R2 により、C++26 に向けた標準草案は `consume` を**正式に非推奨 (deprecated)** とし、意味も `acquire` と同一に定めた（草案の [depr.atomics.order]）。ただし 2026-12-26 時点で C++26 は未発行である。最初の国際規格案 (DIS) 投票は否決され、2026 年 11 月の会合で技術作業を終え直して、再投票を待っている。実務的指針は単純で、**`consume` は使わず `acquire` を使う**。RCU の高速読み手のように依存順序が真に意味を持つ特殊系を除き、得られる利得は実装上の格上げで消える。
 
 ### 3. Java Memory Model (JMM) と volatile/final
 
@@ -504,5 +504,9 @@ PaddedCounter counters[NUM_THREADS];            // 各要素が独立ライン�
 - McKenney, P. E., et al. (2013). User-Level Implementations of Read-Copy Update. *IEEE TPDS*, 23(2), 375-382. DOI: 10.1109/TPDS.2011.159
 - ISO/IEC 14882:2017 (C++17), §32 Atomic operations — `memory_order_consume` の使用に関する注記。
 - N4321: Towards Implementation and Use of `memory_order_consume` (2014). WG21.
-- [The Rustonomicon — Atomics](https://doc.rust-lang.org/nomicon/atomics.html) — Accessed: 2026-06-29
-- [Tokio Documentation — Runtime / Async in depth](https://tokio.rs/tokio/tutorial) — Accessed: 2026-06-29
+- [P3475R2: Defang and deprecate `memory_order::consume`](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3475r2.pdf) — Accessed: 2026-12-26
+- [Working Draft, Programming Languages — C++: \[depr.atomics.order\]](https://eel.is/c++draft/depr) — Accessed: 2026-12-26
+- [libc++ C++26 Status](https://libcxx.llvm.org/Status/Cxx26.html) — Accessed: 2026-12-26（P3475R2 の採択会合: 2025-02 Hagenberg）
+- [Sutter, H. (2026-11-21). Trip report: November 2026 ISO C++ standards meeting](https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/) — Accessed: 2026-12-26（DIS 投票の否決と再投票の予定）
+- [The Rustonomicon — Atomics](https://doc.rust-lang.org/nomicon/atomics.html) — Accessed: 2026-12-26
+- [Tokio Documentation — Runtime / Async in depth](https://tokio.rs/tokio/tutorial) — Accessed: 2026-12-26

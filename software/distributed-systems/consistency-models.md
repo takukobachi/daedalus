@@ -281,5 +281,5 @@ CRDT は「並行更新を**衝突させない代数**へ押し込む」発想�
 - Terry, D. B., et al. (1994). Session Guarantees for Weakly Consistent Replicated Data. *Proc. PDIS 1994*, 140–149. DOI:10.1109/PDIS.1994.331722
 - DeCandia, G., et al. (2007). Dynamo: Amazon's Highly Available Key-value Store. *Proc. SOSP 2007*, 205–220. DOI:10.1145/1294261.1294281
 - Corbett, J. C., et al. (2013). Spanner: Google's Globally Distributed Database. *ACM TOCS*, 31(3), Article 8. DOI:10.1145/2491245
-- [Jepsen — Distributed Systems Safety Analysis](https://jepsen.io/) — Accessed: 2026-06-29
-- [Jepsen: Consistency Models](https://jepsen.io/consistency) — Accessed: 2026-06-29
+- [Jepsen — Distributed Systems Safety Analysis](https://jepsen.io/) — Accessed: 2026-12-26
+- [Jepsen: Consistency Models](https://jepsen.io/consistency) — Accessed: 2026-12-26
