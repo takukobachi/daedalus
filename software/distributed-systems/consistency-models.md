@@ -24,7 +24,7 @@
 
 3. **強い一貫性は調整コストとして必ず支払われ、分断時に可用性と衝突する (CAP)。** 線形化可能性は全複製の合意 (consensus) ないしクォーラム (quorum) 往復を要する。ネットワーク分断時、線形化可能性を保つには応答を止める (CP) か、応答を続けて一貫性を捨てる (AP) かの二択を迫られる。これが **CAP 定理**の核である。
 
-4. **因果一貫性は「分断時にも可用なまま保てる最強のモデル」とされる。** 因果順序 (causal order) は局所的に決まる関係であり、全体合意を要しない。論理時計 (logical clock)、とりわけベクトルクロック (vector clock) で捕捉でき、分断中でも各複製が更新を受け付けつつ因果を保てる。可用性と意味のある順序保証の境界線上にある。
+4. **因果一貫性は、合意なしで分断時にも可用性を保てる、最強に近いモデルである。** 因果順序 (causal order) は局所的に決まる関係であり、全体合意を要しない。論理時計 (logical clock)、とりわけベクトルクロック (vector clock) で捕捉でき、分断中でも各複製が更新を受け付けつつ因果を保てる。ただしこの可用性は、クライアントが同じ複製に接続し続けることを前提とする (sticky availability)。また、可用性の限界に位置すると証明されているのは、因果一貫性に実時間の制約を少し加えた **Real-Time Causal (RTC)** である（技術詳細 3 を参照）。
 
 5. **結果整合性は「収束」しか約束しない。衝突解決が設計の本体になる。** 「更新が止まれば最終的に全複製が同一値に至る」だけでは、途中の読みも、衝突した並行更新の決着も規定されない。**CRDT (Conflict-free Replicated Data Type)** は、更新操作を**可換 (commutative)・結合的・冪等 (idempotent)** に設計することで、順序や重複に関わらず決定的に収束させる。すなわち結果整合性を「収束する」ものへ格上げする道具である。
 
@@ -59,7 +59,7 @@
               │ 逐次一貫性 Sequential Consist.│  全順序+プログラム順 (実時間は不問)
               └──────────────┬──────────────┘
               ┌──────────────┴──────────────┐
-              │   因果一貫性 Causal Consist.  │  分断耐性のある最強 (調整不要)
+              │   因果一貫性 Causal Consist.  │  合意不要・接続先固定なら分断中も可用
               └──────────────┬──────────────┘
               ┌──────────────┴──────────────┐
               │ セッション保証 (直交群):       │  …… RYW / Monotonic Reads /
@@ -130,7 +130,9 @@ ClientB:       [── read(x)→0 ──]                       ✓ 線形化�
 
 - **逐次一貫性 (sequential consistency)**: 全操作のある全順序が存在し、各クライアントから見た自分の操作順 (program order) を保つ。**実時間は不問**であり、別クライアント間で「後から呼んだのに先に見える」が許される。Lamport の元定義そのもの。線形化可能性から実時間条件だけを外したもの。
 
-- **因果一貫性 (causal consistency)**: **因果関係 (happens-before, `→`)** で順序づけられた操作だけは、全複製で同じ順に見える。並行 (concurrent) な操作（互いに因果のない操作）は複製ごとに別順でよい。「投稿してからその返信を書いた」なら、誰の目にも投稿→返信の順になるが、無関係な2投稿の順序は揺れてよい。**分断時にも可用なまま維持できる最強のモデル**（合意不要、論理時計で局所判定できるため）。
+- **因果一貫性 (causal consistency)**: **因果関係 (happens-before, `→`)** で順序づけられた操作だけは、全複製で同じ順に見える。並行 (concurrent) な操作（互いに因果のない操作）は複製ごとに別順でよい。「投稿してからその返信を書いた」なら、誰の目にも投稿→返信の順になるが、無関係な2投稿の順序は揺れてよい。合意が要らず論理時計で局所的に判定できるため、**分断時にも可用なまま維持できる**。ただし次の 2 点に注意する。
+  - **可用性は接続先の固定を前提とする (sticky available)。** 分断中に別の複製へ切り替えると、自分の書き込みがまだ届いていないことがある。どの複製につないでも応答できる完全な可用性 (total availability) を求めるなら、因果一貫性と read-your-writes は諦めることになる。その場合も monotonic-reads、monotonic-writes、writes-follow-reads は保てる。
+  - **証明された上限は RTC である。** Mahajan らは、常に可用で、片方向の通信でも収束するシステムでは、RTC より強い一貫性を提供できないこと、RTC 自体は提供できることを示した。RTC は因果一貫性に「実時間で後に起きた操作を、先の操作より前に並べない」という制約を加えたモデルである。
 
 - **結果整合性 (eventual consistency)**: 「更新が停止すれば、いずれ全複製が同一状態に収束する」だけ。途中の読みも、並行更新の決着規則も規定しない。最も可用・最も低レイテンシ。DNS、多くの AP 型 KVS が該当。
 
@@ -256,7 +258,7 @@ CRDT は「並行更新を**衝突させない代数**へ押し込む」発想�
 
 - 分散の一貫性問題は、`../../hardware/cpu/cache-coherence.md` の「私有キャッシュと共有メモリの矛盾」を、**遅く・不確実で・分断する**ネットワーク前提へ拡大したものである。ハードウェアが透過的に吸収した一貫性は、分散系では明示的に選択する設計パラメータになる。
 - コヒーレンス（単一キーの収束）とコンシステンシ（複数操作間の順序）の区別は規模を越えて保存される。前者は結果整合性の核、後者が因果一貫性以上を要する。
-- モデルは線形化可能性 ⊃ 逐次一貫性 ⊃ 因果一貫性 ⊃ セッション保証群 ⊃ 結果整合性 という束をなす。線形化可能性は「逐次一貫性 + 実時間順序」で局所性 (composability) を持つ唯一の強モデル、因果一貫性は「分断時にも可用なまま保てる最強」、結果整合性は「収束のみ」で CRDT が決定化する。
+- モデルは線形化可能性 ⊃ 逐次一貫性 ⊃ 因果一貫性 ⊃ セッション保証群 ⊃ 結果整合性 という束をなす。線形化可能性は「逐次一貫性 + 実時間順序」で局所性 (composability) を持つ唯一の強モデル、因果一貫性は接続先を固定すれば分断時にも可用で、証明された上限 (RTC) に近いモデル、結果整合性は「収束のみ」で CRDT が決定化する。
 - 強い一貫性は調整 (合意・クォーラム往復) として必ず支払われ、CAP は分断時の、PACELC は平常時のトレードオフを言語化する。これはハードの「順序強制にはバリア=コストが要る」と同型の不等式である。
 - 因果と衝突解決の基盤は論理時計（Lamport / vector / HLC）であり、クォーラム `R+W>N` と CRDT が結果整合の上に必要なだけの強さを足し戻す。
 - セキュリティ上、stale read は二重支払い・認可バイパスを、物理時計依存はクロック改ざんを招く。金額・在庫・認可・失効は線形化点・冪等キー・フェンシング・因果時計で守る。
@@ -278,8 +280,10 @@ CRDT は「並行更新を**衝突させない代数**へ押し込む」発想�
 - Fidge, C. J. (1988). Timestamps in Message-Passing Systems That Preserve the Partial Ordering. *Proc. 11th Australian Computer Science Conference*, 56–66.
 - Kulkarni, S., Demirbas, M., Madappa, D., Avva, B., & Leone, M. (2014). Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases (HLC). *Tech. Report, SUNY Buffalo*.
 - Shapiro, M., Preguiça, N., Baquero, C., & Zawirski, M. (2011). Conflict-Free Replicated Data Types. *Proc. SSS 2011*, LNCS 6976, 386–400. DOI:10.1007/978-3-642-24550-3_29
+- Mahajan, P., Alvisi, L., & Dahlin, M. (2011). [Consistency, Availability, and Convergence](https://cs.utexas.edu/~dahlin/papers/cac-tr.pdf). *Technical Report UTCS TR-11-22*, University of Texas at Austin. — Accessed: 2026-12-26
 - Terry, D. B., et al. (1994). Session Guarantees for Weakly Consistent Replicated Data. *Proc. PDIS 1994*, 140–149. DOI:10.1109/PDIS.1994.331722
 - DeCandia, G., et al. (2007). Dynamo: Amazon's Highly Available Key-value Store. *Proc. SOSP 2007*, 205–220. DOI:10.1145/1294261.1294281
 - Corbett, J. C., et al. (2013). Spanner: Google's Globally Distributed Database. *ACM TOCS*, 31(3), Article 8. DOI:10.1145/2491245
 - [Jepsen — Distributed Systems Safety Analysis](https://jepsen.io/) — Accessed: 2026-12-26
 - [Jepsen: Consistency Models](https://jepsen.io/consistency) — Accessed: 2026-12-26
+- [Jepsen: Causal Consistency](https://jepsen.io/consistency/models/causal) — Accessed: 2026-12-26

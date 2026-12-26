@@ -413,14 +413,19 @@ PaddedCounter counters[NUM_THREADS];            // 各要素が独立ライン�
 
 - **event loop**: 単一（または少数）スレッドが、ノンブロッキング I/O の準備完了を `epoll`/`kqueue`/IOCP で多重監視し、準備できたものだけコールバックを回す。I/O 待ちでスレッドを塞がない。
 - **coroutine / async-await**: 関数の途中で**中断・再開**できる。`await` 点が中断点となり、I/O 待ちの間ランタイムが他タスクを走らせる。スタックレス（状態機械へ変換）かスタックフルかで実装が分かれる。
-- **work-stealing scheduler**: 各ワーカが自分のローカルキューを LIFO で処理し、空いたワーカは他ワーカのキュー末尾からタスクを**盗む (steal)**。ローカル局所性を保ちつつ負荷分散する。Tokio・Go ランタイム・.NET ThreadPool が採用。
+- **work-stealing scheduler**: 各ワーカが自分のローカルキューを処理し、空いたワーカは他ワーカのキューからタスクを**盗む (steal)**。ローカル局所性を保ちつつ負荷分散する。Tokio・Go ランタイム・.NET ThreadPool が採用するが、取り出す順序は 2 方式に分かれる。
+  - **両端キュー (deque) 方式**: 所有者は末尾に積んで末尾から取り (LIFO)、泥棒は反対の先頭から取る。.NET ThreadPool のローカルキューがこの方式である。
+  - **FIFO キュー＋優先枠方式**: 所有者も泥棒も先頭から取り、泥棒は約半分をまとめて移す。局所性は、直近に起こされたタスクを 1 つだけ入れる別枠で補う（Tokio の LIFO slot、Go の `runnext`）。
 
 ```
-   Worker0 deque        Worker1 deque (空)
-   [t3][t2][t1] ◀pop自分          │
-       │                          │ steal (末尾から)
-       └──────────  t1  ◀─────────┘
-   自分は LIFO 末端、泥棒は反対端 → 競合点を分離
+   両端キュー方式 (.NET ThreadPool のローカルキュー)
+
+   Worker0 の deque
+     先頭 [t1][t2][t3] 末尾 ◀── 所有者: t3 を積む / t3 から取る (LIFO)
+           │
+           └─ steal ──▶ Worker1 (自分の deque が空) が t1 を取る
+
+   所有者は末尾、泥棒は先頭 → 競合点を分離
 ```
 
 #### executor / reactor と waker による poll 駆動
@@ -509,4 +514,8 @@ PaddedCounter counters[NUM_THREADS];            // 各要素が独立ライン�
 - [libc++ C++26 Status](https://libcxx.llvm.org/Status/Cxx26.html) — Accessed: 2026-12-26（P3475R2 の採択会合: 2025-02 Hagenberg）
 - [Sutter, H. (2026-11-21). Trip report: November 2026 ISO C++ standards meeting](https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/) — Accessed: 2026-12-26（DIS 投票の否決と再投票の予定）
 - [The Rustonomicon — Atomics](https://doc.rust-lang.org/nomicon/atomics.html) — Accessed: 2026-12-26
+- [Tokio: runtime module documentation](https://docs.rs/tokio/latest/tokio/runtime/index.html) — Accessed: 2026-12-26（v1.55.0。LIFO slot とワーク盗みの挙動）
+- [Lerche, C. (2019). Making the Tokio scheduler 10x faster](https://tokio.rs/blog/2019-10-scheduler) — Accessed: 2026-12-26
+- [Go runtime: src/runtime/proc.go](https://go.dev/src/runtime/proc.go) — Accessed: 2026-12-26（`runqput`、`runqget`、`runqgrab`）
+- [.NET runtime: ThreadPoolWorkQueue.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Threading/ThreadPoolWorkQueue.cs) — Accessed: 2026-12-26（`LocalPush`、`LocalPop`、`TrySteal`）
 - [Tokio Documentation — Runtime / Async in depth](https://tokio.rs/tokio/tutorial) — Accessed: 2026-12-26
