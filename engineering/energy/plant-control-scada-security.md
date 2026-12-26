@@ -13,7 +13,7 @@ OT の制御という点で、本ドキュメントは [`../automotive/in-vehicl
 - 制御システムを **Purdue モデル (Purdue Enterprise Reference Architecture)** に沿って階層化し、各層の機器・役割・時間スケールを対応づける。
 - 通信を「何を運ぶか（テレメトリ／制御指令／保護トリップ）」「決定性の要求」「認証の有無」の3軸で分解し、各プロトコルがどの象限を埋めるかを示す。
 - 安全 (safety) と保安 (security) を区別する。安全は「偶発故障から物理を守る」、保安は「意図的攻撃から守る」であり、両者は独立した層として設計される。
-- セキュリティは公開済みの実インシデント（Stuxnet、ウクライナ電力網攻撃）を題材に、攻撃の「構造」と防御原則のみを扱い、再現可能な攻撃手法は記述しない（リポジトリの倫理方針に準拠）。
+- セキュリティは公開済みの実インシデント（Stuxnet、ウクライナ電力網攻撃、ポーランドのエネルギー施設攻撃など）を題材に、攻撃の「構造」と防御原則のみを扱い、再現可能な攻撃手法は記述しない（リポジトリの倫理方針に準拠）。
 - 数値・世代は代表的な運用の桁感を示すものであり、実システムは規模・規制・ベンダで大きく異なる。
 
 ## 発見事項 (Findings)
@@ -163,11 +163,12 @@ SCADA のポーリング（秒オーダ・タイムスタンプは粗い）で�
 - **ウクライナ電力網 (2015)**: 遠隔操作で変電所の遮断器を開放し広域停電を発生。正規の SCADA/HMI 操作経路が乗っ取られた。教訓はリモートアクセス経路と認証の重要性。
 - **ウクライナ電力網 (2016, Industroyer/CrashOverride)**: 電力プロトコル（IEC 60870-5-101/104、IEC 61850、OPC）を直接話すマルウェアが用いられ、プロトコル知識の武器化を示した。
 - **TRITON / TRISIS (2017)**: 安全計装系 (SIS) のコントローラを標的とした。**最後の砦である安全層も攻撃対象**になることを示した重大な転換点。
+- **ポーランドのエネルギー施設 (2025-12-29)**: 少なくとも 30 か所の風力・太陽光発電所と、大規模な熱電併給プラントなどが同時に狙われた。発電所側では、インターネットに露出し多要素認証のない VPN 装置が侵入口になり、初期設定のままの認証情報で RTU、保護リレー、シリアル通信機器に到達された。RTU の一部は**ファームウェアを破壊されて起動不能**になり、HMI ではデータ消去型マルウェア (DynoWiper) が実行された。配電事業者からの監視と制御は失われたが、発電は続き、停電も起きていない。熱電併給プラントでは、消去の実行を EDR が阻止した。攻撃者の特定は一致しておらず、CERT Polska は Static Tundra / Berserk Bear などと呼ばれる活動群の基盤との重なりを挙げ、ESET は Sandworm、Dragos は ELECTRUM によるものと、いずれも中程度の確度で見ている。教訓は、**個々には小さな分散型電源も、共通の機器と初期設定を通じて一斉に狙える**こと、物理被害がなくても機器の破壊だけで遠隔監視と制御を失うこと。
 
 ### 防御原則
 
 - **多層防御とゾーン分割 (IEC 62443)。** Purdue モデルに沿って Zone と Conduit を定義し、IT/OT 境界に DMZ・ファイアウォール、必要に応じ**一方向ゲートウェイ (data diode)** を置く。横展開を物理的・論理的に断つ。
-- **最小権限とアクセス制御。** リモートアクセスは多要素認証・踏み台経由・時限化。Stuxnet/ウクライナの教訓はここに集約される。
+- **最小権限とアクセス制御。** リモートアクセスは多要素認証・踏み台経由・時限化。RTU・保護リレー・通信機器の初期パスワードは必ず変更し、ファームウェアは署名検証を有効にしたうえで、検証の回避を修正した版へ更新する（ポーランドの教訓）。Stuxnet/ウクライナの教訓はここに集約される。
 - **安全と保安の独立。** SIS は制御系から独立させ、SIS への通信・更新経路を厳格に分離・監視する（TRITON の教訓）。
 - **監視の信頼性。** Stuxnet の「偽装表示」を踏まえ、フィールドの実測と監視値の整合監視、異常検知 (OT 向け IDS) を導入する。
 - **可用性を壊さない更新運用。** パッチは停止計画と整合させ、補償的統制（仮想パッチ、セグメント化）で猶予を作る。IT 流の即時パッチを強制しない。
@@ -186,12 +187,15 @@ SCADA のポーリング（秒オーダ・タイムスタンプは粗い）で�
 
 - Stouffer, K., et al. (2023). *Guide to Operational Technology (OT) Security* (NIST Special Publication 800-82 Rev. 3). National Institute of Standards and Technology. DOI: 10.6028/NIST.SP.800-82r3
 - [NIST SP 800-82 Rev. 4 (Initial Public Draft), Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r4/ipd) — Accessed: 2026-12-26（2026-09-21 公開の改訂草案。CSF 2.0 に沿って再構成し、ゼロトラストの適用を追加。意見募集は 2026-11-30 に締め切られ、2026-12-26 時点の最終版は Rev. 3）
-- International Electrotechnical Commission. (2018–). *IEC 62443 — Security for industrial automation and control systems* (series). IEC.
+- International Electrotechnical Commission. *IEC 62443 — Security for industrial automation and control systems* (series). IEC.
 - International Electrotechnical Commission. *IEC 61850 — Communication networks and systems for power utility automation* (series). IEC.
 - International Electrotechnical Commission. *IEC 62351 — Power systems management and associated information exchange — Data and communications security* (series). IEC.
 - Falliere, N., Murchu, L. O., & Chien, E. (2011). *W32.Stuxnet Dossier* (Version 1.4). Symantec Security Response.
 - [E-ISAC & SANS (2016). Analysis of the Cyber Attack on the Ukrainian Power Grid (TLP: White)](https://nsarchive.gwu.edu/sites/default/files/documents/3891751/SANS-and-Electricity-Information-Sharing-and.pdf) — Accessed: 2026-12-26（National Security Archive の保存版）
 - [Dragos (2017). CRASHOVERRIDE: Analyzing the Threat to Electric Grid Operations](https://nsarchive.gwu.edu/sites/default/files/documents/3869008/Dragos-CRASHOVERRIDE-Analyzing-the-Threat-to.pdf) — Accessed: 2026-12-26（National Security Archive の保存版）
+- [CERT Polska (2026). Energy Sector Incident Report — 29 December 2025](https://cert.pl/uploads/docs/CERT_Polska_Energy_Sector_Incident_Report_2025.pdf) — Accessed: 2026-12-26
+- [ESET Research (2026-01-23). Sandworm behind cyberattack on Poland's power grid in late 2025](https://eset.com/blog/en/research/eset-research-sandworm-cyberattack-poland-power-grid-late-2025/) — Accessed: 2026-12-26
+- [Dragos. ELECTRUM: Cyber Attack on Poland's Electric System 2025](https://hub.dragos.com/report/electrum-targeting-polands-electric-sector) — Accessed: 2026-12-26
 - [MITRE ATT&CK for ICS](https://attack.mitre.org/matrices/ics/) — Accessed: 2026-12-26
 - IEEE/IEC 60255-118-1:2018, *Measuring relays and protection equipment — Part 118-1: Synchrophasor for power systems — Measurements*（旧 IEEE C37.118.1）. — PMU 測定の規範。
 - IEEE 1588 (PTP) Power Profile (IEEE C37.238). — 変電所内時刻同期の規範。
